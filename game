@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Adivina el número</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            /* slate-900 */
+            --bg-soft: #111827;
+            /* gray-900 */
+            --card: #0b1022;
+            /* custom */
+            --text: #e5e7eb;
+            /* gray-200 */
+            --muted: #9ca3af;
+            /* gray-400 */
+            --primary: #6366f1;
+            /* indigo-500 */
+            --primary-700: #4338ca;
+            --success: #10b981;
+            /* emerald-500 */
+            --warn: #f59e0b;
+            /* amber-500 */
+            --danger: #ef4444;
+            /* red-500 */
+            --surface: rgba(255, 255, 255, .06);
+            --ring: rgba(99, 102, 241, .4);
+        }
+
+        .light {
+            --bg: #f1f5f9;
+            /* slate-100 */
+            --bg-soft: #e5e7eb;
+            /* gray-200 */
+            --card: #ffffff;
+            --text: #0f172a;
+            /* slate-900 */
+            --muted: #475569;
+            /* slate-600 */
+            --primary: #4f46e5;
+            --primary-700: #4338ca;
+            --success: #059669;
+            --warn: #d97706;
+            --danger: #dc2626;
+            --surface: rgba(15, 23, 42, .06);
+            --ring: rgba(79, 70, 229, .25);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+            background: radial-gradient(1200px 600px at 10% 10%, rgba(99, 102, 241, .15), transparent 60%),
+                radial-gradient(1200px 600px at 90% 90%, rgba(16, 185, 129, .15), transparent 60%),
+                var(--bg);
+            color: var(--text);
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            transition: .3s background-color ease;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 860px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .title {
+            font-weight: 800;
+            letter-spacing: .2px;
+            font-size: clamp(20px, 3vw, 28px);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title .badge {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--muted);
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .select,
+        .btn,
+        .input {
+            background: var(--card);
+            border: 1px solid transparent;
+            color: var(--text);
+            padding: 10px 12px;
+            border-radius: 12px;
+            outline: none;
+            transition: .2s ease;
+        }
+
+        .select:focus,
+        .btn:focus,
+        .input:focus {
+            border-color: var(--ring);
+            box-shadow: 0 0 0 6px var(--ring);
+        }
+
+        .select {
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .btn {
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn.primary {
+            background: linear-gradient(180deg, var(--primary), var(--primary-700));
+            border-color: rgba(255, 255, 255, .12);
+        }
+
+        .btn.ghost {
+            background: var(--surface);
+        }
+
+        .btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .04));
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 18px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+            padding: 18px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 18px;
+        }
+
+        @media (max-width: 800px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section-title {
+            font-weight: 700;
+            margin: 2px 0 12px;
+            color: var(--muted);
+            letter-spacing: .2px;
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        form .input {
+            flex: 1;
+            font-size: 16px;
+        }
+
+        .meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 12px;
+        }
+
+        .chip {
+            background: var(--surface);
+            border-radius: 999px;
+            padding: 6px 10px;
+        }
+
+        .progress-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        progress {
+            height: 10px;
+            width: 170px;
+            accent-color: var(--primary);
+        }
+
+        .message {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .message.success {
+            border-color: rgba(16, 185, 129, .35);
+        }
+
+        .message.warn {
+            border-color: rgba(245, 158, 11, .35);
+        }
+
+        .message.error {
+            border-color: rgba(239, 68, 68, .35);
+        }
+
+        .history {
+            margin-top: 8px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            font-variant-numeric: tabular-nums;
+            background: var(--surface);
+            color: var(--muted);
+            padding: 6px 8px;
+            border-radius: 10px;
+            border: 1px dashed rgba(255, 255, 255, .12)
+        }
+
+        footer {
+            color: var(--muted);
+            margin-top: 16px;
+            font-size: 14px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="title">Adivina el número <span class="badge">Vanilla JS</span></div>
+            <div class="toolbar">
+                <label style="display:flex; align-items:center; gap:8px; color:var(--muted); font-size:14px;">
+                    Dificultad
+                    <select id="difficulty" class="select" aria-label="Seleccionar dificultad">
+                        <option value="easy">Fácil (1–50)</option>
+                        <option value="medium" selected>Media (1–100)</option>
+                        <option value="hard">Difícil (1–500)</option>
+                    </select>
+                </label>
+                <button id="themeBtn" class="btn ghost" type="button" aria-pressed="false" aria-label="Cambiar tema">🌗
+                    Tema</button>
+            </div>
+        </header>
+
+        <div class="grid">
+            <section class="card">
+                <h3 class="section-title">Juega</h3>
+                <div class="panel">
+                    <p id="intro" style="margin-top:0;margin-bottom:12px; color:var(--muted)">Estoy pensando un número
+                        entre <strong id="minLabel">1</strong> y <strong id="maxLabel">100</strong>. ¡Intenta
+                        adivinarlo!</p>
+                    <form id="guessForm" autocomplete="off">
+                        <label for="guess" class="sr-only" style="position:absolute;left:-9999px">Tu intento</label>
+                        <input id="guess" class="input" inputmode="numeric" pattern="[0-9]*"
+                            placeholder="Escribe un número…" />
+                        <button class="btn primary" type="submit">Probar</button>
+                        <button class="btn ghost" id="resetBtn" type="button">Reiniciar</button>
+                    </form>
+
+                    <div class="meta">
+                        <span class="chip">Intentos: <span id="attemptsUsed">0</span>/<span
+                                id="attemptsMax">0</span></span>
+                        <span class="chip">Pista: <span id="hint">—</span></span>
+                        <span class="chip progress-wrap">
+                            <progress id="attemptsProgress" value="0" max="0"
+                                aria-label="Progreso de intentos"></progress>
+                            <span id="attemptsLeftLabel"></span>
+                        </span>
+                    </div>
+
+                    <div id="message" class="message" role="status" aria-live="polite">Escribe tu primer intento.</div>
+
+                    <div class="history" id="history" aria-label="Historial de intentos"></div>
+                </div>
+            </section>
+
+            <aside class="card">
+                <h3 class="section-title">Cómo se juega</h3>
+                <div class="panel">
+                    <ul style="margin:0 0 6px 18px; line-height:1.6">
+                        <li>Elige una dificultad. Yo generaré un número secreto en ese rango.</li>
+                        <li>Escribe tu intento y pulsa <strong>Probar</strong>.</li>
+                        <li>Te diré si el número es <em>mayor</em> o <em>menor</em> al tuyo.</li>
+                        <li>Ganas si aciertas antes de que se te acaben los intentos.</li>
+                    </ul>
+                    <p style="color:var(--muted); margin:10px 0 0">Tip: usa <em>búsqueda binaria</em> (ir a la mitad del
+                        rango cada vez) y ganarás en muy pocos intentos 😉.</p>
+                </div>
+                <h3 class="section-title">Atajos útiles</h3>
+                <div class="panel">
+                    <ul style="margin:0 0 0 18px; line-height:1.6">
+                        <li><kbd>Enter</kbd> = Probar</li>
+                        <li><kbd>Ctrl/⌘ + R</kbd> = Reiniciar (con el botón)</li>
+                        <li><kbd>Alt + T</kbd> = Cambiar tema</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+
+        <footer>
+            Hecho con HTML, CSS y JavaScript puro. Accesible, sin dependencias externas.
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            /** Estado del juego */
+            const state = {
+                min: 1,
+                max: 100,
+                secret: 0,
+                attemptsMax: 0,
+                attemptsUsed: 0,
+                gameOver: false,
+                history: [],
+            };
+
+            /** Elementos */
+            const $ = (sel) => document.querySelector(sel);
+            const form = $('#guessForm');
+            const input = $('#guess');
+            const message = $('#message');
+            const history = $('#history');
+            const hint = $('#hint');
+            const attemptsUsed = $('#attemptsUsed');
+            const attemptsMax = $('#attemptsMax');
+            const attemptsProgress = $('#attemptsProgress');
+            const attemptsLeftLabel = $('#attemptsLeftLabel');
+            const minLabel = $('#minLabel');
+            const maxLabel = $('#maxLabel');
+            const difficulty = $('#difficulty');
+            const resetBtn = $('#resetBtn');
+            const themeBtn = $('#themeBtn');
+
+            /** Config por dificultad */
+            const PRESETS = {
+                easy: { min: 1, max: 50, attempts: 7 },
+                medium: { min: 1, max: 100, attempts: 8 },
+                hard: { min: 1, max: 500, attempts: 9 },
+            };
+
+            function rand(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+
+            function setMessage(text, kind = 'info') {
+                message.textContent = text;
+                message.className = `message ${kind}`;
+            }
+
+            function updateUI() {
+                minLabel.textContent = String(state.min);
+                maxLabel.textContent = String(state.max);
+                attemptsUsed.textContent = String(state.attemptsUsed);
+                attemptsMax.textContent = String(state.attemptsMax);
+                attemptsProgress.max = state.attemptsMax;
+                attemptsProgress.value = state.attemptsUsed;
+                attemptsLeftLabel.textContent = `${state.attemptsMax - state.attemptsUsed} restantes`;
+                input.setAttribute('inputmode', 'numeric');
+                input.setAttribute('pattern', '[0-9]*');
+                input.setAttribute('placeholder', `Entre ${state.min} y ${state.max}`);
+                input.setAttribute('aria-label', `Número entre ${state.min} y ${state.max}`);
+                input.min = state.min;
+                input.max = state.max;
+                input.disabled = state.gameOver;
+                form.querySelector('button[type="submit"]').disabled = state.gameOver;
+            }
+
+            function pushHistory(guess) {
+                const li = document.createElement('span');
+                li.className = 'pill';
+                li.textContent = guess;
+                history.prepend(li);
+            }
+
+            function endGame(win) {
+                state.gameOver = true;
+                updateUI();
+                if (win) {
+                    setMessage(`🎉 ¡Acertaste! El número era ${state.secret}. Lo lograste en ${state.attemptsUsed} intento(s).`, 'success');
+                    hint.textContent = '¡Bien!';
+                } else {
+                    setMessage(`😵 Te quedaste sin intentos. El número era ${state.secret}.`, 'error');
+                    hint.textContent = '—';
+                }
+                input.focus();
+            }
+
+            function init(presetKey) {
+                const p = PRESETS[presetKey] || PRESETS.medium;
+                state.min = p.min; state.max = p.max; state.attemptsMax = p.attempts;
+                state.attemptsUsed = 0; state.gameOver = false; state.history = [];
+                state.secret = rand(state.min, state.max);
+                history.innerHTML = '';
+                setMessage('Escribe tu primer intento.');
+                hint.textContent = '—';
+                updateUI();
+                input.value = '';
+                input.focus();
+            }
+
+            function parseGuess(value) {
+                const n = Number(value);
+                if (!Number.isFinite(n)) return null;
+                if (!/^\d+$/.test(String(value))) return null;
+                return n;
+            }
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (state.gameOver) return;
+                const raw = input.value.trim();
+                const n = parseGuess(raw);
+                if (n === null) {
+                    setMessage('Por favor escribe un número válido.', 'warn');
+                    input.select();
+                    return;
+                }
+                if (n < state.min || n > state.max) {
+                    setMessage(`Debe estar entre ${state.min} y ${state.max}.`, 'warn');
+                    input.select();
+                    return;
+                }
+                state.attemptsUsed++;
+                pushHistory(n);
+
+                if (n === state.secret) {
+                    endGame(true);
+                    return;
+                }
+                if (n < state.secret) {
+                    setMessage('🔼 Es más grande que tu intento.', 'info');
+                    hint.textContent = 'Sube';
+                } else {
+                    setMessage('🔽 Es más pequeño que tu intento.', 'info');
+                    hint.textContent = 'Baja';
+                }
+                updateUI();
+                if (state.attemptsUsed >= state.attemptsMax) {
+                    endGame(false);
+                } else {
+                    input.select();
+                }
+            });
+
+            resetBtn.addEventListener('click', () => init(difficulty.value));
+
+            difficulty.addEventListener('change', () => init(difficulty.value));
+
+            // Tema claro/oscuro
+            function toggleTheme() {
+                const light = document.body.classList.toggle('light');
+                themeBtn.setAttribute('aria-pressed', light ? 'true' : 'false');
+            }
+            themeBtn.addEventListener('click', toggleTheme);
+            window.addEventListener('keydown', (e) => {
+                if (e.altKey && (e.key === 't' || e.key === 'T')) {
+                    e.preventDefault(); toggleTheme();
+                }
+            });
+
+            // Inicializa
+            init(difficulty.value);
+        })();
+    </script>
+</body>
+
+</html>
